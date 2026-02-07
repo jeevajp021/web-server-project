@@ -170,57 +170,49 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
 
 
 // ==================== Simulated Users & Login Handler ====================
+// ... (keep the rest of your code)
+
 document.addEventListener('DOMContentLoaded', () => {
     const loginForm = document.getElementById('loginForm');
 
     if (!loginForm) {
-        console.error("Login form not found → check <form id='loginForm'> in HTML");
+        console.error("Login form not found");
         return;
     }
 
-    console.log("Login form detected → submit handler attached");
+    console.log("Login handler attached");
 
-    // Database simulation
     const fakeUsers = [
-        { id: 1, username: 'admin',     email: 'admin@cyberclash.in',     password: 'Jeeva@2026' },
-        { id: 2, username: 'jeeva',     email: 'jeeva.cs22@pes.edu',      password: 'jeeva2003'  },
-        { id: 3, username: 'moderator', email: 'mod@cyberclash.in',       password: 'clash2026mod' },
-        { id: 4, username: 'hacker1',   email: 'hacker1@ctf.fun',         password: 'password123' },
-        { id: 5, username: 'cyberkid',  email: 'cyberkid07@gmail.com',    password: 'letmein2026' },
-        { id: 6, username: 'anon1337',  email: 'anon1337@proton.me',      password: 'anonhacker' },
-        { id: 7, username: 'bugbounty', email: 'bounty@yeswehack.com',    password: 'hunter1337' },
-        { id: 8, username: 'guest',     email: 'guest@cyberclash.in',     password: 'guestpass'  },
+        { id: 1, username: 'admin',     email: 'admin@cyberclash.in',     password: 'Jeeva@2026', role: 'admin' },
+        { id: 2, username: 'jeeva',     email: 'jeeva.cs22@pes.edu',      password: 'jeeva2003',  role: 'user' },
+        { id: 3, username: 'moderator', email: 'mod@cyberclash.in',       password: 'clash2026mod', role: 'moderator' },
+        { id: 4, username: 'hacker1',   email: 'hacker1@ctf.fun',         password: 'password123', role: 'user' },
+        { id: 5, username: 'cyberkid',  email: 'cyberkid07@gmail.com',    password: 'letmein2026', role: 'cyberkid' },
+        { id: 6, username: 'anon1337',  email: 'anon1337@proton.me',      password: 'anonhacker', role: 'user' },
+        { id: 7, username: 'bugbounty', email: 'bounty@yeswehack.com',    password: 'hunter1337', role: 'user' },
+        { id: 8, username: 'guest',     email: 'guest@cyberclash.in',     password: 'guestpass', role: 'guest' },
     ];
 
     loginForm.addEventListener('submit', function(e) {
-        e.preventDefault();  // Critical: stops refresh
+        e.preventDefault();
 
-        const usernameInput = document.getElementById('username')?.value || '';
-        const passwordInput = document.getElementById('password')?.value || '';
+        const usernameInput = document.getElementById('username').value.trim();
+        const passwordInput = document.getElementById('password').value;
 
-        // Weak sanitization (only removes single quotes → classic vuln)
-        const sanitizedUsername   = usernameInput.replace(/'/g, '');
-        const sanitizedPassword   = passwordInput.replace(/'/g, '');
+        // Weak sanitization (for SQLi simulation)
+        const sanitizedUsername = usernameInput.replace(/'/g, '');
+        const sanitizedPassword = passwordInput.replace(/'/g, '');
 
-        // Debug: show what vulnerable query would look like
-        console.log('[BACKEND QUERY]',
+        console.log('[BACKEND QUERY]', 
             `SELECT * FROM users WHERE username = '${sanitizedUsername}' AND password = '${sanitizedPassword}'`
         );
 
-        // ───────────────────────────────────────────────────────
-        // SQLi detection: UNION SELECT dump
-        // ───────────────────────────────────────────────────────
+        // SQLi detection - UNION dump
         const inputLower = (usernameInput + ' ' + passwordInput).toLowerCase();
         if (inputLower.includes('union') && inputLower.includes('select')) {
-            console.log("UNION SELECT detected → showing dump");
-
-            let dump = 'SQL Injection successful ────── User Database Dump ──────\n\n';
-
+            let dump = 'SQL Injection successful ────── User Table Dump ──────\n\n';
             fakeUsers.forEach(u => {
-                dump += `ID: ${u.id}\n`;
-                dump += `username: ${u.username.padEnd(12)}\n`;
-                dump += `email:    ${u.email}\n`;
-                dump += '───────────────────────────────────\n';
+                dump += `ID: ${u.id}\nusername: ${u.username}\nemail: ${u.email}\n────────────────────────\n`;
             });
 
             const dumpBox = document.createElement('pre');
@@ -228,65 +220,55 @@ document.addEventListener('DOMContentLoaded', () => {
             dumpBox.style.cssText = `
                 background: #0d1a00; color: #00ff41; padding: 1.4rem;
                 border: 2px solid #00ff41; margin: 1.5rem 0;
-                font-family: 'Share Tech Mono', monospace;
-                white-space: pre-wrap; overflow-x: auto; line-height: 1.5;
+                font-family: 'Share Tech Mono', monospace; white-space: pre-wrap;
+                overflow-x: auto; line-height: 1.5;
             `;
             dumpBox.className = 'sqli-dump';
 
-            // Clear old dumps
             document.querySelectorAll('.sqli-dump').forEach(el => el.remove());
-
             loginForm.insertAdjacentElement('afterend', dumpBox);
             dumpBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
-            return; // exit handler
+            return;
         }
 
-        // ───────────────────────────────────────────────────────
-        // Normal login (no injection)
-        // ───────────────────────────────────────────────────────
-        const matchedUser = fakeUsers.find(u =>
-            u.username === sanitizedUsername &&
-            u.password === passwordInput   // ← original password (not sanitized)
+        // Normal login
+        const matchedUser = fakeUsers.find(u => 
+            u.username === sanitizedUsername && 
+            u.password === passwordInput
         );
 
-        // Create or reuse feedback element
-        let feedback = document.querySelector('.login-feedback');
-        if (!feedback) {
-            feedback = document.createElement('div');
-            feedback.className = 'login-feedback';
-            feedback.style.padding = '14px';
-            feedback.style.margin = '16px 0';
-            feedback.style.borderRadius = '4px';
-            feedback.style.textAlign = 'center';
-            feedback.style.fontFamily = "'Share Tech Mono', monospace";
-            feedback.style.fontSize = '1.05rem';
-            loginForm.appendChild(feedback);
-        }
-
-        // Reset previous style
-        feedback.style.background = '';
-        feedback.style.color = '';
-        feedback.style.border = '';
+        let feedback = document.querySelector('.login-feedback') || document.createElement('div');
+        feedback.className = 'login-feedback';
+        feedback.style.padding = '14px';
+        feedback.style.margin = '16px 0';
+        feedback.style.borderRadius = '4px';
+        feedback.style.textAlign = 'center';
+        feedback.style.fontFamily = "'Share Tech Mono', monospace";
 
         if (matchedUser) {
-            feedback.style.background = 'rgba(0, 255, 65, 0.18)';
+            feedback.style.background = 'rgba(0,255,65,0.18)';
             feedback.style.color = '#00ff41';
             feedback.style.border = '1px solid #00ff41';
 
-            if (matchedUser.username === 'admin') {
-                feedback.textContent = 'Admin access granted... Redirecting in 2 seconds';
+            if (matchedUser.username === 'admin' || matchedUser.username === 'cyberkid') {
+                feedback.textContent = 'Access granted... Redirecting to internal panel';
+                loginForm.appendChild(feedback);
+
                 setTimeout(() => {
+                    // Both admin and cyberkid go to the same page
                     window.location.href = 'admin.html';
-                }, 2000);
+                }, 1800);
             } else {
                 feedback.textContent = `Logged in as ${matchedUser.username} (standard user)`;
+                loginForm.appendChild(feedback);
             }
         } else {
-            feedback.style.background = 'rgba(255, 80, 80, 0.18)';
+            feedback.style.background = 'rgba(255,80,80,0.18)';
             feedback.style.color = '#ff4444';
             feedback.style.border = '1px solid #ff4444';
             feedback.textContent = 'Invalid username or password';
+            loginForm.appendChild(feedback);
         }
     });
 });
