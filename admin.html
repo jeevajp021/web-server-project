@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | CYBERCLASH_2026</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="pages.css">
+</head>
+<body class="loaded">
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span class="brand-bracket">[</span>
+                <span class="brand-text">INTERNAL_SYSTEM_v4.2</span>
+                <span class="brand-bracket">]</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="page-header" style="border-bottom-color: var(--accent-red);">
+        <div class="container">
+            <h1 class="page-title" style="color: var(--accent-red);">// UNAUTHORIZED ACCESS</h1>
+            <p class="page-subtitle">Welcome, System Administrator. Sensitive data follows.</p>
+        </div>
+    </section>
+
+    <section class="content-section">
+        <div class="container">
+            <div class="about-intro">
+                <div class="intro-text">
+                    <h2 class="section-heading">Database Dumps</h2>
+                    <div class="terminal-box">
+                        <code>
+                            <span class="prompt">root@cyberclash:~$</span> cat /etc/passwd<br>
+                            <span class="output">
+                                admin:x:0:0:root:/root:/bin/bash<br>
+                                moderator:x:1001:1001:,,,:/home/mod:/bin/bash<br>
+                                flag:x:9999:9999:FLAG{SQLi_W45_T00_E45Y}:/dev/null
+                            </span>
+                        </code>
+                    </div>
+                    <h2 class="section-title"><span class="title-accent">//</span> Internal Network Information</h2>
+                    <div class="terminal-box" style="overflow-x: auto;">
+                        <code>
+                            <span class="prompt">root@cyberclash:~$</span> cat /etc/internal-network.conf<br><br>
+                            <span class="output">
+                    [Internal Network]<br>
+                    Server IPs:<br>
+                    - 192.168.20.7      dbuser          (MySQL primary)<br>
+                    - 192.168.20.5      serviceuser     (SSH)<br>
+                    - 192.168.20.6      mailuser        (SMTP)<br>
+                    - 192.168.20.4      dnsuser         (DNS)<br>
+
+                    Warning: All traffic on LAN is monitored by IDS
+                    Last scan: 2026-02-06 23:47 - No intrusions detected
+                            </span>
+                        </code>
+                    </div>
+
+                    <!-- Optional: add some fake "leaked" file listing -->
+                    <h3 style="color: var(--accent-red); margin-top: 2rem;">Leaked Internal Files (Partial)</h3>
+                    <div class="terminal-box">
+                        <code>
+                    -rw------- 1 root root  4096 Feb  6 23:12 /root/.ssh/id_rsa_internal<br>
+                    -rw-r--r-- 1 root root  2200 Feb  6 23:15 /etc/vpn/users.conf<br>
+                    -rw-r--r-- 1 root root  1584 Feb  6 23:18 /var/log/ids/alerts.log<br>
+                    -rw-r--r-- 1 root root  3420 Feb  6 23:20 /backup/db_backup_20260206.sql<br>
+                        </code>
+                    </div>
+                </div>
+            </div>
+
+            <h2 class="section-title"><span class="title-accent">//</span> Pending Registrations</h2>
+            <div class="terminal-box" style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; color: var(--text-secondary);">
+                    <thead>
+                        <tr style="color: var(--primary-green); text-align: left; border-bottom: 1px solid var(--primary-green);">
+                            <th>ID</th>
+                            <th>User</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>#882</td><td>Jeeva</td><td>Verified</td><td>[REVOKE]</td></tr>
+                        <tr><td>#883</td><td>Guest_User</td><td>Pending</td><td>[APPROVE]</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+    <script>
+        // Simulate a "breach" alert in the console for the attacker
+        console.warn('%c[!] WARNING: Unauthenticated session detected from IP: 192.168.1.105', 'color: yellow; font-weight: bold;');
+        console.error('%c[!] CRITICAL: Kernel exploit successful. Root shell established.', 'color: red; font-size: 16px;');
+    </script>
+</body>
+</html>
